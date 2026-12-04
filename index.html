@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Panel">
+<title>Panel</title>
+<style>
+html,body{margin:0;padding:0;height:100%;background:#0b1220;color:#fff;font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+body.night{background:#000;color:#ff4a36}
+#app{position:absolute;top:0;left:0;right:0;bottom:0;padding:2vh 2vw;-webkit-box-sizing:border-box;box-sizing:border-box;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.top{-webkit-flex:1.1;flex:1.1;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;padding:0 1vw;min-height:0}
+#time{font-size:23vw;font-weight:200;line-height:1;letter-spacing:-0.02em}
+#sec{font-size:4vw;font-weight:300;opacity:.55;margin-left:1vw}
+#dateBox{text-align:right}
+#wd{font-size:5vw;font-weight:600;text-transform:capitalize}
+#dt{font-size:3vw;opacity:.7;margin-top:.5vh}
+#quote{height:10vh;margin:0 1vw 1vh;text-align:center;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-justify-content:center;justify-content:center;overflow:hidden}
+#qT{font-size:2.3vw;font-style:italic;line-height:1.2;max-height:2.9vw;overflow:hidden}
+#qA{font-size:1.6vw;opacity:.6;margin-top:.5vh}
+.bottom{-webkit-flex:1;flex:1;display:-webkit-flex;display:flex;min-height:0}
+.card{-webkit-flex:1;flex:1;margin:0 .8vw;padding:1.4vh 1.4vw;border-radius:2vw;background:rgba(255,255,255,.09);-webkit-box-sizing:border-box;box-sizing:border-box;overflow:hidden;min-width:0}
+body.night .card{background:rgba(255,40,20,.08)}
+.card h3{margin:0 0 .8vh;font-size:1.6vw;text-transform:uppercase;letter-spacing:.08em;opacity:.6;font-weight:600}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:1.9vw}
+th{font-size:1.4vw;opacity:.55;font-weight:600;padding-bottom:.4vh}
+td{padding:.45vh 0}
+td.today span{display:inline-block;min-width:3vw;border-radius:3vw;background:#ffd60a;color:#000;font-weight:700}
+body.night td.today span{background:#ff4a36;color:#000}
+#temp{font-size:7vw;font-weight:200;line-height:1}
+#desc{font-size:2.2vw;margin-top:.4vh}
+.small{font-size:1.6vw;opacity:.7;margin-top:.5vh}
+#bars{display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;height:5.5vh;margin-top:1vh}
+.bar{-webkit-flex:1;flex:1;margin:0 .2vw;background:#64b5ff;border-radius:3px;min-height:2px}
+body.night .bar{background:#ff4a36}
+#bl{display:-webkit-flex;display:flex;font-size:1.2vw;opacity:.55;margin-top:.3vh}
+#bl span{-webkit-flex:1;flex:1;text-align:center}
+#tdisp{font-size:7vw;font-weight:200;text-align:center;line-height:1;margin:.5vh 0 1vh}
+.btns{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;-webkit-justify-content:center;justify-content:center}
+button{font-family:inherit;font-size:1.9vw;color:inherit;background:rgba(255,255,255,.15);border:0;border-radius:1.2vw;padding:1vh 1.5vw;margin:.3vh .4vw}
+button.go{background:#30d158;color:#000;font-weight:700}
+body.night button{background:rgba(255,60,40,.18)}
+body.night button.go{background:#ff4a36}
+#flash{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:5;background:#ff453a;color:#fff;text-align:center;font-size:12vw;padding-top:25vh;-webkit-box-sizing:border-box;box-sizing:border-box}
+#tools{position:absolute;top:1vh;right:1.2vw;z-index:3;opacity:.45}
+#tools button{font-size:1.5vw;padding:.6vh 1.1vw}
+#cfg{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(0,0,0,.95);padding:3vh 8vw;-webkit-box-sizing:border-box;box-sizing:border-box;font-size:2vw;overflow:auto;-webkit-overflow-scrolling:touch;color:#fff}
+#cfg input[type=text],#cfg select,#cfg textarea{font-size:2vw;width:100%;margin:.5vh 0 1.8vh;padding:.8vh 1vw;-webkit-box-sizing:border-box;box-sizing:border-box;border-radius:1vw;border:0;font-family:inherit}
+#cfg textarea{height:14vh}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="tools"><button id="bLang">ES</button><button id="bMode">Auto</button><button id="bCfg">&#9881;</button></div>
+  <div class="top">
+    <div><span id="time">--:--</span><span id="sec">00</span></div>
+    <div id="dateBox"><div id="wd"></div><div id="dt"></div></div>
+  </div>
+  <div id="quote"><div id="qT"></div><div id="qA"></div></div>
+  <div class="bottom">
+    <div class="card" style="-webkit-flex:1.15;flex:1.15"><h3 id="mname"></h3><div id="cal"></div></div>
+    <div class="card"><h3 id="city"></h3>
+      <div id="temp">--&deg;</div><div id="desc"></div>
+      <div class="small" id="mm"></div><div class="small" id="hw"></div><div class="small" id="sun"></div>
+      <div id="bars"></div><div id="bl"></div>
+    </div>
+    <div class="card"><h3 id="tTitle"></h3>
+      <div id="tdisp">10:00</div>
+      <div class="btns" id="presets"></div>
+      <div class="btns"><button class="go" id="bStart"></button><button id="bReset"></button></div>
+    </div>
+  </div>
+</div>
+<div id="flash"></div>
+<div id="cfg">
+  <span id="lCity"></span><input type="text" id="iCity">
+  <span id="lLat"></span><input type="text" id="iLat">
+  <span id="lLon"></span><input type="text" id="iLon">
+  <span id="lMyQ"></span><textarea id="iMyQ"></textarea>
+  <button class="go" id="bSave"></button> <button id="bCancel"></button>
+</div>
+<script>
+(function(){
+var DEF={city:'Tultitlán',lat:'19.6453',lon:'-99.1686'};
+var LANGS=['es','en','it'];
+var DAYS={
+  es:['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],
+  en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+  it:['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato']};
+var MONTHS={
+  es:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],
+  en:['January','February','March','April','May','June','July','August','September','October','November','December'],
+  it:['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre']};
+var WH={es:['L','M','M','J','V','S','D'],en:['M','T','W','T','F','S','S'],it:['L','M','M','G','V','S','D']};
+var CODES=[0,1,2,3,45,48,51,53,55,61,63,65,71,73,75,80,81,82,95,96,99];
+var WCT={
+  es:['Despejado','Mayormente despejado','Parcialmente nublado','Nublado','Niebla','Niebla','Llovizna ligera','Llovizna','Llovizna fuerte','Lluvia ligera','Lluvia','Lluvia fuerte','Nieve ligera','Nieve','Nieve fuerte','Chubascos ligeros','Chubascos','Chubascos fuertes','Tormenta','Tormenta con granizo','Tormenta con granizo'],
+  en:['Clear','Mostly clear','Partly cloudy','Overcast','Fog','Fog','Light drizzle','Drizzle','Heavy drizzle','Light rain','Rain','Heavy rain','Light snow','Snow','Heavy snow','Light showers','Showers','Heavy showers','Thunderstorm','Thunderstorm with hail','Thunderstorm with hail'],
+  it:['Sereno','Prevalentemente sereno','Parzialmente nuvoloso','Nuvoloso','Nebbia','Nebbia','Pioggerella leggera','Pioggerella','Pioggerella intensa','Pioggia leggera','Pioggia','Pioggia forte','Neve leggera','Neve','Neve forte','Rovesci leggeri','Rovesci','Rovesci forti','Temporale','Temporale con grandine','Temporale con grandine']};
+var S={
+  es:{timer:'Temporizador',start:'Iniciar',pause:'Pausa',reset:'Reiniciar',timeup:'¡Tiempo!',rain:'lluvia 12 h',loading:'Cargando...',nodata:'Sin datos del clima',max:'Máx',min:'Mín',hum:'Humedad',wind:'Viento',sunr:'Amanece',suns:'Atardece',auto:'Auto',night:'Noche',day:'Día',save:'Guardar',cancel:'Cancelar',lcity:'Ciudad (nombre que se muestra)',llat:'Latitud',llon:'Longitud',photos:'Fotos',lfoto:'Imágenes (se guardan en este iPad)',badd:'Agregar imagen',lauto:'Mostrar las fotos solas tras (minutos sin tocar; 0 = nunca)',lmyq:'Mis frases (una por línea: frase | autor)',full:'No hay espacio. Borra alguna imagen.',nophoto:'Primero agrega una imagen en el engranaje.'},
+  en:{timer:'Timer',start:'Start',pause:'Pause',reset:'Reset',timeup:"Time's up!",rain:'rain 12 h',loading:'Loading...',nodata:'No weather data',max:'High',min:'Low',hum:'Humidity',wind:'Wind',sunr:'Sunrise',suns:'Sunset',auto:'Auto',night:'Night',day:'Day',save:'Save',cancel:'Cancel',lcity:'City (display name)',llat:'Latitude',llon:'Longitude',photos:'Photos',lfoto:'Images (stored on this iPad)',badd:'Add image',lauto:'Show photos automatically after (minutes idle; 0 = never)',lmyq:'My quotes (one per line: quote | author)',full:'No space left. Delete an image.',nophoto:'Add an image in the settings first.'},
+  it:{timer:'Timer',start:'Avvia',pause:'Pausa',reset:'Azzera',timeup:'Tempo scaduto!',rain:'pioggia 12 h',loading:'Caricamento...',nodata:'Nessun dato meteo',max:'Max',min:'Min',hum:'Umidità',wind:'Vento',sunr:'Alba',suns:'Tramonto',auto:'Auto',night:'Notte',day:'Giorno',save:'Salva',cancel:'Annulla',lcity:'Città (nome mostrato)',llat:'Latitudine',llon:'Longitudine',photos:'Foto',lfoto:'Immagini (salvate su questo iPad)',badd:'Aggiungi immagine',lauto:'Mostra le foto dopo (minuti senza toccare; 0 = mai)',lmyq:'Le mie frasi (una per riga: frase | autore)',full:'Spazio esaurito. Elimina un’immagine.',nophoto:'Prima aggiungi un’immagine nelle impostazioni.'}};
+var Q={
+  es:[['Conócete a ti mismo.','Inscripción del templo de Delfos'],
+      ['Una vida sin examen no merece ser vivida.','Sócrates'],
+      ['La imaginación es más importante que el conocimiento.','Albert Einstein'],
+      ['Un viaje de mil millas comienza con un solo paso.','Lao Tse'],
+      ['Aprender sin pensar es inútil; pensar sin aprender es peligroso.','Confucio'],
+      ['La educación es el arma más poderosa para cambiar el mundo.','Nelson Mandela'],
+      ['El que lee mucho y anda mucho, ve mucho y sabe mucho.','Miguel de Cervantes'],
+      ['Caminante, no hay camino, se hace camino al andar.','Antonio Machado'],
+      ['Lo esencial es invisible a los ojos.','Antoine de Saint-Exupéry'],
+      ['No todos los que vagan están perdidos.','J. R. R. Tolkien'],
+      ['La única manera de hacer un gran trabajo es amar lo que haces.','Steve Jobs'],
+      ['Quien tiene un porqué para vivir puede soportar casi cualquier cómo.','Friedrich Nietzsche'],
+      ['Enseñar no es transferir conocimiento, sino crear las posibilidades para su propia producción o construcción.','Paulo Freire']],
+  en:[['Know thyself.','Inscription at the Temple of Delphi'],
+      ['The unexamined life is not worth living.','Socrates'],
+      ['Imagination is more important than knowledge.','Albert Einstein'],
+      ['A journey of a thousand miles begins with a single step.','Lao Tzu'],
+      ['Learning without thought is labor lost; thought without learning is perilous.','Confucius'],
+      ['Education is the most powerful weapon which you can use to change the world.','Nelson Mandela'],
+      ['He who reads much and walks much sees much and knows much.','Miguel de Cervantes'],
+      ['Traveler, there is no road; the road is made by walking.','Antonio Machado'],
+      ['What is essential is invisible to the eye.','Antoine de Saint-Exupéry'],
+      ['Not all those who wander are lost.','J. R. R. Tolkien'],
+      ['The only way to do great work is to love what you do.','Steve Jobs'],
+      ['He who has a why to live can bear almost any how.','Friedrich Nietzsche'],
+      ['Teaching is not transferring knowledge, but creating the possibilities for its production or construction.','Paulo Freire']],
+  it:[['Conosci te stesso.','Iscrizione del tempio di Delfi'],
+      ['Una vita senza ricerca non è degna di essere vissuta.','Socrate'],
+      ['L’immaginazione è più importante della conoscenza.','Albert Einstein'],
+      ['Un viaggio di mille miglia comincia con un solo passo.','Lao Tse'],
+      ['Imparare senza pensare è inutile; pensare senza imparare è pericoloso.','Confucio'],
+      ['L’istruzione è l’arma più potente per cambiare il mondo.','Nelson Mandela'],
+      ['Chi legge molto e cammina molto, vede molto e sa molto.','Miguel de Cervantes'],
+      ['Viandante, non c’è cammino, il cammino si fa camminando.','Antonio Machado'],
+      ['L’essenziale è invisibile agli occhi.','Antoine de Saint-Exupéry'],
+      ['Non tutti quelli che vagano sono perduti.','J. R. R. Tolkien'],
+      ['Fatti non foste a viver come bruti, ma per seguir virtute e canoscenza.','Dante Alighieri'],
+      ['Chi ha un perché per vivere può sopportare quasi ogni come.','Friedrich Nietzsche'],
+      ['Insegnare non è trasferire conoscenza, ma creare le possibilità per la sua produzione o costruzione.','Paulo Freire']]};
+function $(id){return document.getElementById(id);}
+function pad(n){return n<10?'0'+n:''+n;}
+function save(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+function load(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+
+var cfg={city:load('city')||DEF.city,lat:load('lat')||DEF.lat,lon:load('lon')||DEF.lon};
+var lang=load('lang');
+if(!lang||LANGS.indexOf(lang)<0){lang='es';}
+function T(k){return S[lang][k];}
+var myq=load('myq')||'';
+
+/* ---------- modo dia/noche ---------- */
+var mode=load('mode')||'auto';
+function applyMode(){
+  var h=new Date().getHours();
+  var night=(mode==='night')||(mode==='auto'&&(h>=22||h<6));
+  document.body.className=night?'night':'';
+  $('bMode').innerHTML=mode==='auto'?T('auto'):(mode==='night'?T('night'):T('day'));
+}
+$('bMode').onclick=function(){
+  mode=(mode==='auto')?'night':(mode==='night'?'day':'auto');
+  save('mode',mode);applyMode();
+};
+
+/* ---------- reloj y calendario ---------- */
+var lastDay=-1;
+function fmtDate(d){
+  var m=MONTHS[lang][d.getMonth()];
+  if(lang==='en'){return m+' '+d.getDate()+', '+d.getFullYear();}
+  if(lang==='it'){return d.getDate()+' '+m+' '+d.getFullYear();}
+  return d.getDate()+' de '+m+' de '+d.getFullYear();
+}
+function tick(){
+  var d=new Date();
+  var hm=pad(d.getHours())+':'+pad(d.getMinutes());
+  $('time').innerHTML=hm;
+  $('sec').innerHTML=pad(d.getSeconds());
+  if(d.getDate()!==lastDay){
+    lastDay=d.getDate();
+    $('wd').innerHTML=DAYS[lang][d.getDay()];
+    $('dt').innerHTML=fmtDate(d);
+    buildCal(d);
+  }
+  if(d.getSeconds()===0){applyMode();}
+}
+function buildCal(d){
+  var y=d.getFullYear(),m=d.getMonth(),i,c=0;
+  $('mname').innerHTML=MONTHS[lang][m]+' '+y;
+  var first=(new Date(y,m,1).getDay()+6)%7;
+  var days=new Date(y,m+1,0).getDate();
+  var h='<table><tr>';
+  for(i=0;i<7;i++){h+='<th>'+WH[lang][i]+'</th>';}
+  h+='</tr><tr>';
+  for(i=0;i<first;i++){h+='<td></td>';c++;}
+  for(i=1;i<=days;i++){
+    if(c%7===0&&c>0){h+='</tr><tr>';}
+    h+='<td'+(i===d.getDate()?' class="today"':'')+'><span>'+i+'</span></td>';
+    c++;
+  }
+  while(c%7!==0){h+='<td></td>';c++;}
+  h+='</tr></table>';
+  $('cal').innerHTML=h;
+}
+
+/* ---------- frases ---------- */
+var lastQ=-1;
+function allQuotes(){
+  var list=Q[lang].slice(),lines=myq.split('\n'),i,p,t,a;
+  for(i=0;i<lines.length;i++){
+    t=lines[i].replace(/^\s+|\s+$/g,'');
+    if(!t){continue;}
+    p=t.lastIndexOf('|');
+    if(p>0){a=t.substring(p+1).replace(/^\s+|\s+$/g,'');t=t.substring(0,p).replace(/^\s+|\s+$/g,'');}else{a='';}
+    list.push([t,a]);
+  }
+  return list;
+}
+function nextQuote(){
+  var list=allQuotes(),k;
+  if(list.length>1){do{k=Math.floor(Math.random()*list.length);}while(k===lastQ);}else{k=0;}
+  lastQ=k;
+  $('qT').textContent='“'+list[k][0]+'”';
+  $('qA').textContent=list[k][1]?'— '+list[k][1]:'';
+}
+
+/* ---------- clima (Open-Meteo) ---------- */
+var lastW=null;
+function weather(){
+  var url='https://api.open-meteo.com/v1/forecast?latitude='+encodeURIComponent(cfg.lat)+'&longitude='+encodeURIComponent(cfg.lon)+
+    '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m'+
+    '&hourly=precipitation_probability'+
+    '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset'+
+    '&timezone=auto&forecast_days=2';
+  var x=new XMLHttpRequest();
+  x.open('GET',url,true);
+  x.timeout=20000;
+  x.onreadystatechange=function(){
+    if(x.readyState!==4){return;}
+    if(x.status===200){
+      try{lastW=JSON.parse(x.responseText);showWeather();return;}catch(e){}
+    }
+    if(!lastW){$('desc').innerHTML=T('nodata');}
+  };
+  x.send();
+}
+function showWeather(){
+  var j=lastW;
+  if(!j){$('desc').innerHTML=T('loading');return;}
+  var c=j.current,d=j.daily,idx=CODES.indexOf(c.weather_code);
+  $('temp').innerHTML=Math.round(c.temperature_2m)+'&deg;';
+  $('desc').innerHTML=idx>=0?WCT[lang][idx]:'';
+  $('mm').innerHTML=T('max')+' '+Math.round(d.temperature_2m_max[0])+'° · '+T('min')+' '+Math.round(d.temperature_2m_min[0])+'°';
+  $('hw').innerHTML=T('hum')+' '+c.relative_humidity_2m+'% · '+T('wind')+' '+Math.round(c.wind_speed_10m)+' km/h';
+  $('sun').innerHTML=T('sunr')+' '+d.sunrise[0].substring(11,16)+' · '+T('suns')+' '+d.sunset[0].substring(11,16);
+  var t=j.hourly.time,p=j.hourly.precipitation_probability,pre=c.time.substring(0,13),s=0,i;
+  for(i=0;i<t.length;i++){if(t[i].substring(0,13)===pre){s=i;break;}}
+  var b='',l='';
+  for(i=s;i<s+12&&i<p.length;i++){
+    var v=p[i]||0;
+    b+='<div class="bar" style="height:'+Math.max(v,2)+'%"></div>';
+    l+='<span>'+(i%3===s%3?t[i].substring(11,13):'')+'</span>';
+  }
+  $('bars').innerHTML=b;$('bl').innerHTML=l;
+  $('city').innerHTML=esc(cfg.city)+' · '+T('rain');
+}
+
+/* ---------- temporizador ---------- */
+var total=600,remain=600,running=false,endAt=0,tmr=null,fl=null;
+var presets=[5,10,15,30,45,60];
+(function(){
+  var h='',i;
+  for(i=0;i<presets.length;i++){h+='<button data-m="'+presets[i]+'">'+presets[i]+'</button>';}
+  $('presets').innerHTML=h;
+})();
+function showT(){$('tdisp').innerHTML=pad(Math.floor(remain/60))+':'+pad(remain%60);}
+function stopT(){running=false;if(tmr){clearInterval(tmr);tmr=null;}$('bStart').innerHTML=T('start');}
+$('presets').onclick=function(e){
+  var m=e.target.getAttribute&&e.target.getAttribute('data-m');
+  if(!m){return;}
+  stopT();total=remain=parseInt(m,10)*60;showT();
+};
+$('bStart').onclick=function(){
+  if(running){remain=Math.max(0,Math.round((endAt-Date.now())/1000));stopT();showT();return;}
+  if(remain<=0){remain=total;}
+  endAt=Date.now()+remain*1000;running=true;$('bStart').innerHTML=T('pause');
+  tmr=setInterval(function(){
+    remain=Math.max(0,Math.round((endAt-Date.now())/1000));showT();
+    if(remain<=0){stopT();alarm();}
+  },250);
+};
+$('bReset').onclick=function(){stopT();remain=total;showT();};
+function alarm(){
+  var on=true,n=0,f=$('flash');
+  f.innerHTML=T('timeup');f.style.display='block';
+  fl=setInterval(function(){
+    on=!on;f.style.background=on?'#ff453a':'#000';n++;
+    if(n>120){endAlarm();}
+  },500);
+}
+function endAlarm(){if(fl){clearInterval(fl);fl=null;}$('flash').style.display='none';remain=total;showT();}
+$('flash').onclick=endAlarm;
+
+/* ---------- ajustes ---------- */
+$('bCfg').onclick=function(){
+  $('iCity').value=cfg.city;$('iLat').value=cfg.lat;$('iLon').value=cfg.lon;
+  $('iMyQ').value=myq;
+  $('cfg').style.display='block';
+};
+$('bCancel').onclick=function(){$('cfg').style.display='none';};
+$('bSave').onclick=function(){
+  cfg.city=$('iCity').value||DEF.city;cfg.lat=$('iLat').value||DEF.lat;cfg.lon=$('iLon').value||DEF.lon;
+  myq=$('iMyQ').value;
+  save('city',cfg.city);save('lat',cfg.lat);save('lon',cfg.lon);save('myq',myq);
+  $('cfg').style.display='none';
+  lastW=null;showWeather();weather();nextQuote();
+};
+
+/* ---------- idioma ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  $('bLang').innerHTML=lang.toUpperCase();
+  $('tTitle').innerHTML=T('timer');
+  $('bStart').innerHTML=running?T('pause'):T('start');
+  $('bReset').innerHTML=T('reset');
+  $('lCity').innerHTML=T('lcity');$('lLat').innerHTML=T('llat');$('lLon').innerHTML=T('llon');
+  $('lMyQ').innerHTML=T('lmyq');
+  $('bSave').innerHTML=T('save');$('bCancel').innerHTML=T('cancel');
+  applyMode();
+  lastDay=-1;tick();
+  showWeather();
+  nextQuote();
+}
+$('bLang').onclick=function(){
+  lang=LANGS[(LANGS.indexOf(lang)+1)%LANGS.length];
+  save('lang',lang);applyLang();
+};
+
+/* ---------- arranque ---------- */
+$('city').innerHTML=esc(cfg.city);
+applyLang();showT();weather();
+setInterval(tick,1000);
+setInterval(weather,15*60*1000);
+setInterval(nextQuote,40*1000);
+})();
+</script>
+</body>
+</html>
