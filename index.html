@@ -49,6 +49,9 @@ body.night button.go{background:#ff4a36}
 #cfg{display:none;position:absolute;top:0;left:0;right:0;bottom:0;z-index:10;background:rgba(0,0,0,.95);padding:3vh 8vw;-webkit-box-sizing:border-box;box-sizing:border-box;font-size:2vw;overflow:auto;-webkit-overflow-scrolling:touch;color:#fff}
 #cfg input[type=text],#cfg select,#cfg textarea{font-size:2vw;width:100%;margin:.5vh 0 1.8vh;padding:.8vh 1vw;-webkit-box-sizing:border-box;box-sizing:border-box;border-radius:1vw;border:0;font-family:inherit}
 #cfg textarea{height:14vh}
+.sw{margin:.6vh 0 1.8vh}
+.sw i{display:inline-block;width:4.6vw;height:4.6vw;border-radius:50%;margin:0 1.1vw .8vh 0;border:.5vw solid transparent;-webkit-box-sizing:border-box;box-sizing:border-box}
+.sw i.on{border-color:#fff}
 </style>
 </head>
 <body>
@@ -78,6 +81,8 @@ body.night button.go{background:#ff4a36}
   <span id="lCity"></span><input type="text" id="iCity">
   <span id="lLat"></span><input type="text" id="iLat">
   <span id="lLon"></span><input type="text" id="iLon">
+  <span id="lDay"></span><div class="sw" id="swDay"></div>
+  <span id="lNight"></span><div class="sw" id="swNight"></div>
   <span id="lMyQ"></span><textarea id="iMyQ"></textarea>
   <button class="go" id="bSave"></button> <button id="bCancel"></button>
 </div>
@@ -100,9 +105,9 @@ var WCT={
   en:['Clear','Mostly clear','Partly cloudy','Overcast','Fog','Fog','Light drizzle','Drizzle','Heavy drizzle','Light rain','Rain','Heavy rain','Light snow','Snow','Heavy snow','Light showers','Showers','Heavy showers','Thunderstorm','Thunderstorm with hail','Thunderstorm with hail'],
   it:['Sereno','Prevalentemente sereno','Parzialmente nuvoloso','Nuvoloso','Nebbia','Nebbia','Pioggerella leggera','Pioggerella','Pioggerella intensa','Pioggia leggera','Pioggia','Pioggia forte','Neve leggera','Neve','Neve forte','Rovesci leggeri','Rovesci','Rovesci forti','Temporale','Temporale con grandine','Temporale con grandine']};
 var S={
-  es:{timer:'Temporizador',start:'Iniciar',pause:'Pausa',reset:'Reiniciar',timeup:'¡Tiempo!',rain:'lluvia 12 h',loading:'Cargando...',nodata:'Sin datos del clima',max:'Máx',min:'Mín',hum:'Humedad',wind:'Viento',sunr:'Amanece',suns:'Atardece',auto:'Auto',night:'Noche',day:'Día',save:'Guardar',cancel:'Cancelar',lcity:'Ciudad (nombre que se muestra)',llat:'Latitud',llon:'Longitud',photos:'Fotos',lfoto:'Imágenes (se guardan en este iPad)',badd:'Agregar imagen',lauto:'Mostrar las fotos solas tras (minutos sin tocar; 0 = nunca)',lmyq:'Mis frases (una por línea: frase | autor)',full:'No hay espacio. Borra alguna imagen.',nophoto:'Primero agrega una imagen en el engranaje.'},
-  en:{timer:'Timer',start:'Start',pause:'Pause',reset:'Reset',timeup:"Time's up!",rain:'rain 12 h',loading:'Loading...',nodata:'No weather data',max:'High',min:'Low',hum:'Humidity',wind:'Wind',sunr:'Sunrise',suns:'Sunset',auto:'Auto',night:'Night',day:'Day',save:'Save',cancel:'Cancel',lcity:'City (display name)',llat:'Latitude',llon:'Longitude',photos:'Photos',lfoto:'Images (stored on this iPad)',badd:'Add image',lauto:'Show photos automatically after (minutes idle; 0 = never)',lmyq:'My quotes (one per line: quote | author)',full:'No space left. Delete an image.',nophoto:'Add an image in the settings first.'},
-  it:{timer:'Timer',start:'Avvia',pause:'Pausa',reset:'Azzera',timeup:'Tempo scaduto!',rain:'pioggia 12 h',loading:'Caricamento...',nodata:'Nessun dato meteo',max:'Max',min:'Min',hum:'Umidità',wind:'Vento',sunr:'Alba',suns:'Tramonto',auto:'Auto',night:'Notte',day:'Giorno',save:'Salva',cancel:'Annulla',lcity:'Città (nome mostrato)',llat:'Latitudine',llon:'Longitudine',photos:'Foto',lfoto:'Immagini (salvate su questo iPad)',badd:'Aggiungi immagine',lauto:'Mostra le foto dopo (minuti senza toccare; 0 = mai)',lmyq:'Le mie frasi (una per riga: frase | autore)',full:'Spazio esaurito. Elimina un’immagine.',nophoto:'Prima aggiungi un’immagine nelle impostazioni.'}};
+  es:{timer:'Temporizador',start:'Iniciar',pause:'Pausa',reset:'Reiniciar',timeup:'¡Tiempo!',rain:'lluvia 12 h',loading:'Cargando...',nodata:'Sin datos del clima',max:'Máx',min:'Mín',hum:'Humedad',wind:'Viento',sunr:'Amanece',suns:'Atardece',auto:'Auto',night:'Noche',day:'Día',save:'Guardar',cancel:'Cancelar',lcity:'Ciudad (nombre que se muestra)',llat:'Latitud',llon:'Longitud',photos:'Fotos',lfoto:'Imágenes (se guardan en este iPad)',badd:'Agregar imagen',lauto:'Mostrar las fotos solas tras (minutos sin tocar; 0 = nunca)',lday:'Color de letra (día)',lnight:'Color de letra (noche)',lmyq:'Mis frases (una por línea: frase | autor)',full:'No hay espacio. Borra alguna imagen.',nophoto:'Primero agrega una imagen en el engranaje.'},
+  en:{timer:'Timer',start:'Start',pause:'Pause',reset:'Reset',timeup:"Time's up!",rain:'rain 12 h',loading:'Loading...',nodata:'No weather data',max:'High',min:'Low',hum:'Humidity',wind:'Wind',sunr:'Sunrise',suns:'Sunset',auto:'Auto',night:'Night',day:'Day',save:'Save',cancel:'Cancel',lcity:'City (display name)',llat:'Latitude',llon:'Longitude',photos:'Photos',lfoto:'Images (stored on this iPad)',badd:'Add image',lauto:'Show photos automatically after (minutes idle; 0 = never)',lday:'Text color (day)',lnight:'Text color (night)',lmyq:'My quotes (one per line: quote | author)',full:'No space left. Delete an image.',nophoto:'Add an image in the settings first.'},
+  it:{timer:'Timer',start:'Avvia',pause:'Pausa',reset:'Azzera',timeup:'Tempo scaduto!',rain:'pioggia 12 h',loading:'Caricamento...',nodata:'Nessun dato meteo',max:'Max',min:'Min',hum:'Umidità',wind:'Vento',sunr:'Alba',suns:'Tramonto',auto:'Auto',night:'Notte',day:'Giorno',save:'Salva',cancel:'Annulla',lcity:'Città (nome mostrato)',llat:'Latitudine',llon:'Longitudine',photos:'Foto',lfoto:'Immagini (salvate su questo iPad)',badd:'Aggiungi immagine',lauto:'Mostra le foto dopo (minuti senza toccare; 0 = mai)',lday:'Colore del testo (giorno)',lnight:'Colore del testo (notte)',lmyq:'Le mie frasi (una per riga: frase | autore)',full:'Spazio esaurito. Elimina un’immagine.',nophoto:'Prima aggiungi un’immagine nelle impostazioni.'}};
 var Q={
   es:[['Conócete a ti mismo.','Inscripción del templo de Delfos'],
       ['Una vida sin examen no merece ser vivida.','Sócrates'],
@@ -154,6 +159,10 @@ var lang=load('lang');
 if(!lang||LANGS.indexOf(lang)<0){lang='es';}
 function T(k){return S[lang][k];}
 var myq=load('myq')||'';
+var PD=['#ffffff','#c7c7cc','#ffd60a','#ff9f0a','#ff453a','#ff6bd6','#bf5af2','#5e5ce6','#0a84ff','#64d2ff','#40e0d0','#30d158','#a4e04a','#ffcc99','#d2a679','#ff7f50'];
+var PN=['#ff4a36','#ff6a4d','#ff9f0a','#d98c1f','#b8860b','#b3261e','#8c1c13','#b5476b','#7b4fa3','#3a6ea5','#2a9d8f','#3fa34d','#7a8f3a','#8a8a8a','#5c5c5c','#a0522d'];
+var cDay=load('cday')||PD[0];
+var cNight=load('cnight')||PN[0];
 
 /* ---------- modo dia/noche ---------- */
 var mode=load('mode')||'auto';
@@ -161,6 +170,7 @@ function applyMode(){
   var h=new Date().getHours();
   var night=(mode==='night')||(mode==='auto'&&(h>=22||h<6));
   document.body.className=night?'night':'';
+  document.body.style.color=night?cNight:cDay;
   $('bMode').innerHTML=mode==='auto'?T('auto'):(mode==='night'?T('night'):T('day'));
 }
 $('bMode').onclick=function(){
@@ -306,10 +316,31 @@ function alarm(){
 function endAlarm(){if(fl){clearInterval(fl);fl=null;}$('flash').style.display='none';remain=total;showT();}
 $('flash').onclick=endAlarm;
 
+/* ---------- colores ---------- */
+function drawSw(id,pal,cur){
+  var h='',i;
+  for(i=0;i<pal.length;i++){
+    h+='<i data-c="'+pal[i]+'" class="'+(pal[i]===cur?'on':'')+'" style="background:'+pal[i]+'"></i>';
+  }
+  $(id).innerHTML=h;
+}
+function renderSw(){drawSw('swDay',PD,cDay);drawSw('swNight',PN,cNight);}
+$('swDay').onclick=function(e){
+  var c=e.target.getAttribute&&e.target.getAttribute('data-c');
+  if(!c){return;}
+  cDay=c;save('cday',c);renderSw();applyMode();
+};
+$('swNight').onclick=function(e){
+  var c=e.target.getAttribute&&e.target.getAttribute('data-c');
+  if(!c){return;}
+  cNight=c;save('cnight',c);renderSw();applyMode();
+};
+
 /* ---------- ajustes ---------- */
 $('bCfg').onclick=function(){
   $('iCity').value=cfg.city;$('iLat').value=cfg.lat;$('iLon').value=cfg.lon;
   $('iMyQ').value=myq;
+  renderSw();
   $('cfg').style.display='block';
 };
 $('bCancel').onclick=function(){$('cfg').style.display='none';};
@@ -330,6 +361,7 @@ function applyLang(){
   $('bReset').innerHTML=T('reset');
   $('lCity').innerHTML=T('lcity');$('lLat').innerHTML=T('llat');$('lLon').innerHTML=T('llon');
   $('lMyQ').innerHTML=T('lmyq');
+  $('lDay').innerHTML=T('lday');$('lNight').innerHTML=T('lnight');
   $('bSave').innerHTML=T('save');$('bCancel').innerHTML=T('cancel');
   applyMode();
   lastDay=-1;tick();
